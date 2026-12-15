@@ -299,7 +299,6 @@ body[data-theme="dark"] {
 }
 body[data-theme="dark"] .site-header,
 body[data-theme="dark"] .main-nav,
-body[data-theme="dark"] .product-quick-add,
 body[data-theme="dark"] .product-badge,
 body[data-theme="dark"] .cart-drawer,
 body[data-theme="dark"] .admin-topbar,
@@ -309,7 +308,7 @@ body[data-theme="dark"] .table-wrap,
 body[data-theme="dark"] .settings-card,
 body[data-theme="dark"] .empty-state,
 body[data-theme="dark"] .modal-card { background-color: #1d1d19; color: var(--ink); }
-body[data-theme="dark"] .product-quick-add { color: #171714; }
+body[data-theme="dark"] .product-quick-add { background-color: rgba(244,242,236,.96); color: #171714; }
 body[data-theme="dark"] .product-image-wrap,
 body[data-theme="dark"] .gallery-main { background-color: #292923; }
 body[data-theme="dark"] .section-heading p,

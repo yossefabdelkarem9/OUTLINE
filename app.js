@@ -212,6 +212,12 @@ Object.assign(englishText, {
   "إطلالة معاصرة من مجموعة OUTLINE": "A contemporary OUTLINE look",
   "تأكيد الطلب": "Place order", "زيادة": "Increase", "تقليل": "Decrease"
 });
+const uiDefaultsVersion = "english-dark-v1";
+if (localStorage.getItem("outline-ui-defaults-version") !== uiDefaultsVersion) {
+  localStorage.setItem("outline-language", "en");
+  localStorage.setItem("outline-theme", "dark");
+  localStorage.setItem("outline-ui-defaults-version", uiDefaultsVersion);
+}
 let language = localStorage.getItem("outline-language") || "en";
 let theme = localStorage.getItem("outline-theme") || "dark";
 let selectedProductVariant = 0;
@@ -324,7 +330,7 @@ function setLanguage(nextLanguage) {
   });
   localize();
   $(".hero-content .eyebrow").innerHTML = `<span class="eyebrow-line"></span>${language === "en" ? "FW / 25 — CAIRO" : "خريف / شتاء ٢٠٢٥ — القاهرة"}`;
-  $(".hero h1").innerHTML = language === "en" ? "OUTSIDE<br />THE <span>LINES.</span>" : "خارج<br />الخط <span>جدا.</span>";
+  $(".hero h1").innerHTML = "OUTSIDE<br />THE <span>LINES.</span>";
   $("#collection-title").innerHTML = language === "en" ? "New <span>collection</span>" : "المجموعة <span>الجديدة</span>";
   updateAnnouncement();
   renderProducts();
