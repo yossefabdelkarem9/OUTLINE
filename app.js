@@ -150,7 +150,9 @@ const englishText = {
   "أضف للحقيبة —": "Add to bag —", "اختار مقاس": "Choose a size", "اختار اللون والمقاس": "Choose color & size",
   "جدول المقاسات": "Size chart",
   "اللون والصور": "Color & photos", "أضف لونًا": "Add color", "صور هذا اللون": "Images for this color",
-  "رفع صور": "Upload photos", "اسم اللون": "Color name", "اختر اللون": "Choose a color",
+  "رفع صور": "Upload photos", "رفع صور من الجهاز": "Upload from device", "اسم اللون": "Color name", "اختر اللون": "Choose a color",
+  "اختر الصور من جهازك، وسيُضاف رابط Cloudinary تلقائيًا إلى صور اللون عند اكتمال الرفع.":
+    "Choose images from your device; the Cloudinary link will be added to this color automatically when upload completes.",
   "اسم اللون — عربي": "Color name — Arabic", "رفع صور المنتجات": "Product image uploads",
   "وصّل المتجر بحساب Cloudinary لرفع صور ألوان المنتجات.": "Connect your Cloudinary account to upload product color images.",
   "إضافة المنتج": "Add product",
@@ -164,6 +166,7 @@ const englishText = {
     "Cloudinary isn't configured. Add your cloud name and upload preset in Store settings first.",
   "تعذر تحميل Cloudinary Upload Widget. حدّث الصفحة وحاول مرة أخرى.": "Cloudinary Upload Widget could not load. Refresh and try again.",
   "حصل خطأ أثناء رفع الصورة.": "An error occurred while uploading the image.",
+  "تم رفع الصورة وإضافة رابطها.": "Image uploaded and its link was added.",
   "إعداد الرفع المجاني": "Free upload setup",
   "أنشئ Upload preset من Cloudinary Console واجعله Unsigned، ثم أدخل Cloud name واسم preset هنا. الرفع غير الموقّع مناسب للنموذج الأولي؛ قيد الصيغ والحجم والمجلدات من إعدادات preset، وللنشر الفعلي استخدم رفعًا موقّعًا عبر خادم.":
     "Create an unsigned upload preset in your Cloudinary Console, then enter your cloud name and preset here. Unsigned uploads suit a prototype; restrict formats, size, and folders in the preset. For production, use signed uploads through a server.",
@@ -209,10 +212,11 @@ Object.assign(englishText, {
   "إطلالة معاصرة من مجموعة OUTLINE": "A contemporary OUTLINE look",
   "تأكيد الطلب": "Place order", "زيادة": "Increase", "تقليل": "Decrease"
 });
-let language = localStorage.getItem("outline-language") || "ar";
-let theme = localStorage.getItem("outline-theme") || "light";
+let language = localStorage.getItem("outline-language") || "en";
+let theme = localStorage.getItem("outline-theme") || "dark";
 let selectedProductVariant = 0;
 let selectedProductSize = "";
+let cloudinaryWidgetPromise;
 
 const readStore = (key, fallback) => {
   try {
@@ -319,6 +323,8 @@ function setLanguage(nextLanguage) {
     button.title = language === "ar" ? "تبديل الوضع الداكن" : "Toggle dark mode";
   });
   localize();
+  $(".hero-content .eyebrow").innerHTML = `<span class="eyebrow-line"></span>${language === "en" ? "FW / 25 — CAIRO" : "خريف / شتاء ٢٠٢٥ — القاهرة"}`;
+  $(".hero h1").innerHTML = language === "en" ? "OUTSIDE<br />THE <span>LINES.</span>" : "خارج<br />الخط <span>جدا.</span>";
   $("#collection-title").innerHTML = language === "en" ? "New <span>collection</span>" : "المجموعة <span>الجديدة</span>";
   updateAnnouncement();
   renderProducts();
@@ -861,10 +867,10 @@ function variantEditorHtml(variant, index = 0) {
       <label class="field">اختر اللون<input name="variantColor" type="color" value="${escapeHtml(variant.color || "#393b36")}" /></label>
       <label class="field">الكمية المتاحة<input name="variantStock" type="number" min="0" value="${Number(variant.stock || 0)}" required /></label>
     </div>
-    <div class="variant-upload-row"><button type="button" class="variant-upload-button" data-upload-index="${index}">رفع صور</button></div>
+    <div class="variant-upload-row"><button type="button" class="variant-upload-button" data-upload-index="${index}">رفع صور من الجهاز</button></div>
     <label class="field">صور هذا اللون<textarea name="variantImages" placeholder="https://...">${escapeHtml(imageUrls)}</textarea></label>
     <div class="variant-preview">${(variant.images || []).map((image) => `<img src="${escapeHtml(image)}" alt="" />`).join("")}</div>
-    <p class="upload-help">افصل روابط الصور بفاصلة أو سطر جديد.</p>
+    <p class="upload-help">اختر الصور من جهازك، وسيُضاف رابط Cloudinary تلقائيًا إلى صور اللون عند اكتمال الرفع.</p>
   </section>`;
 }
 
@@ -873,29 +879,53 @@ function renderVariantPreview(editor) {
   editor.querySelector(".variant-preview").innerHTML = images.map((image) => `<img src="${escapeHtml(image)}" alt="" />`).join("");
 }
 
-function openCloudinaryUpload(button) {
+function loadCloudinaryWidget() {
+  if (window.cloudinary?.createUploadWidget) return Promise.resolve(window.cloudinary);
+  if (cloudinaryWidgetPromise) return cloudinaryWidgetPromise;
+
+  cloudinaryWidgetPromise = new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    script.src = "https://upload-widget.cloudinary.com/latest/global/all.js";
+    script.async = true;
+    script.onload = () => window.cloudinary?.createUploadWidget
+      ? resolve(window.cloudinary)
+      : reject(new Error("Cloudinary Upload Widget did not initialize."));
+    script.onerror = () => reject(new Error("Cloudinary Upload Widget failed to load."));
+    document.head.append(script);
+  }).catch((error) => {
+    cloudinaryWidgetPromise = null;
+    throw error;
+  });
+
+  return cloudinaryWidgetPromise;
+}
+
+async function openCloudinaryUpload(button) {
   if (!settings.cloudName || !settings.uploadPreset) {
     showToast("حساب Cloudinary غير مضبوط. أضف اسم Cloudinary واسم الرفع preset من إعدادات المتجر أولًا.");
     return;
   }
-  if (!window.cloudinary?.createUploadWidget) {
-    console.error("Cloudinary Upload Widget is unavailable.");
+  const editor = button.closest(".variant-editor");
+  try {
+    await loadCloudinaryWidget();
+  } catch (error) {
+    console.error("Cloudinary Upload Widget is unavailable.", error);
     showToast("تعذر تحميل Cloudinary Upload Widget. حدّث الصفحة وحاول مرة أخرى.");
     return;
   }
-  const editor = button.closest(".variant-editor");
+  if (!editor.isConnected) return;
   const imagesInput = editor.querySelector("[name='variantImages']");
   const widget = window.cloudinary.createUploadWidget({
     cloudName: settings.cloudName,
     uploadPreset: settings.uploadPreset,
-    sources: ["local", "url"],
+    sources: ["local"],
     multiple: true,
     maxFiles: 10,
     resourceType: "image",
     clientAllowedFormats: ["jpg", "jpeg", "png", "webp"],
     maxImageFileSize: 10000000,
     folder: "outline/products",
-    theme: theme === "dark" ? "minimal" : "white"
+    theme: "white"
   }, (error, result) => {
     if (error) {
       console.error("Cloudinary upload failed", error);
@@ -907,6 +937,7 @@ function openCloudinaryUpload(button) {
       if (!urls.includes(result.info.secure_url)) urls.push(result.info.secure_url);
       imagesInput.value = urls.join("\n");
       renderVariantPreview(editor);
+      showToast("تم رفع الصورة وإضافة رابطها.");
     }
   });
   widget.open();
