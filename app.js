@@ -1,5 +1,73 @@
 const seedProducts = [
   {
+    id: "p-model-1",
+    modelCode: "01",
+    isLaunchModel: true,
+    name: "Model 01 — Essential Archive Hoodie",
+    nameEn: "Model 01 — Essential Archive Hoodie",
+    nameAr: "موديل 01 — هودي Essential Archive",
+    category: "hoodie",
+    categoryName: "هودي",
+    price: 650,
+    originalPrice: 850,
+    stock: 24,
+    badge: "عرض الافتتاح",
+    badgeEn: "Opening Offer",
+    colors: ["#141413"],
+    image: "model 1.jpeg",
+    imageFit: "contain",
+    sizes: ["L", "XL", "XXL"],
+    sizeGuide: "قصة أوفر سايز مريحة — المقاسات المتاحة: L / XL / XXL",
+    sizeGuideEn: "Relaxed oversized fit — Available sizes: L / XL / XXL",
+    description: "هودي أسود قطن ثقيل بطباعة ESSENTIAL 01 على الصدر وطباعة 01 / ARCHIVE مميزة على الظهر. متوفر بمقاسات من L إلى XXL بسعر الافتتاح.",
+    descriptionEn: "Heavyweight black cotton hoodie with minimal ESSENTIAL 01 chest print and bold NO. 01 / ARCHIVE back print. Sizes L to XXL.",
+    variants: [
+      {
+        id: "m1-black",
+        name: "أسود",
+        nameAr: "أسود",
+        nameEn: "Black",
+        color: "#141413",
+        images: ["model 1.jpeg"],
+        stock: 24
+      }
+    ]
+  },
+  {
+    id: "p-model-2",
+    modelCode: "02",
+    isLaunchModel: true,
+    name: "Model 02 — Outline Signature Hoodie",
+    nameEn: "Model 02 — Outline Signature Hoodie",
+    nameAr: "موديل 02 — هودي OUTLINE Signature",
+    category: "hoodie",
+    categoryName: "هودي",
+    price: 650,
+    originalPrice: 850,
+    stock: 24,
+    badge: "عرض الافتتاح",
+    badgeEn: "Opening Offer",
+    colors: ["#3f131b"],
+    image: "model 2.jpeg",
+    imageFit: "contain",
+    sizes: ["L", "XL", "XXL"],
+    sizeGuide: "قصة أوفر سايز مريحة — المقاسات المتاحة: L / XL / XXL",
+    sizeGuideEn: "Relaxed oversized fit — Available sizes: L / XL / XXL",
+    description: "هودي نبيتي داكن بخامة قطنية فاخرة مع شعار OUTLINE المفرغ على الصدر وتصميم خلفي نظيف. متوفر بمقاسات من L إلى XXL بسعر الافتتاح.",
+    descriptionEn: "Heavyweight deep burgundy cotton hoodie with bold outlined OUTLINE chest typography and clean minimal back. Sizes L to XXL.",
+    variants: [
+      {
+        id: "m2-burgundy",
+        name: "نبيتي داكن",
+        nameAr: "نبيتي داكن",
+        nameEn: "Deep Burgundy",
+        color: "#3f131b",
+        images: ["model 2.jpeg"],
+        stock: 24
+      }
+    ]
+  },
+  {
     id: "p1",
     name: "Core Oversized Hoodie",
     nameAr: "هودي كور واسع",
@@ -210,13 +278,38 @@ Object.assign(englishText, {
   "الرئيسية": "Home", "تصفية المنتجات": "Filter products",
   "القائمة الرئيسية": "Main navigation",
   "إطلالة معاصرة من مجموعة OUTLINE": "A contemporary OUTLINE look",
-  "تأكيد الطلب": "Place order", "زيادة": "Increase", "تقليل": "Decrease"
+  "تأكيد الطلب": "Place order", "زيادة": "Increase", "تقليل": "Decrease",
+  "عرض الافتتاح": "Opening Offer",
+  "نبيتي داكن": "Deep Burgundy",
+  "السعر قبل الخصم (ج.م)": "Compare-at price (EGP)",
+  "عرض الافتتاح · لفترة محدودة": "Grand Opening Drop · Limited Time",
+  "مقاسات من L إلى XXL": "Sizes L to XXL",
+  "عرض الافتتاح: موديل 01 و 02 بـ 650 ج.م بدل 850 ج.م": "Opening Offer: Model 01 & 02 for EGP 650 instead of EGP 850"
 });
 const uiDefaultsVersion = "english-dark-v1";
 if (localStorage.getItem("outline-ui-defaults-version") !== uiDefaultsVersion) {
   localStorage.setItem("outline-language", "en");
   localStorage.setItem("outline-theme", "dark");
   localStorage.setItem("outline-ui-defaults-version", uiDefaultsVersion);
+}
+const catalogVersion = "opening-drop-v1";
+if (localStorage.getItem("outline-catalog-version") !== catalogVersion) {
+  try {
+    const existing = JSON.parse(localStorage.getItem("outline-products") || "[]");
+    const customProducts = Array.isArray(existing)
+      ? existing.filter((item) => !seedProducts.some((seed) => seed.id === item.id))
+      : [];
+    localStorage.setItem("outline-products", JSON.stringify([...seedProducts, ...customProducts]));
+    const savedSettings = JSON.parse(localStorage.getItem("outline-settings") || "{}");
+    if (savedSettings && typeof savedSettings === "object") {
+      savedSettings.message = "عرض الافتتاح: موديل 01 و 02 بـ 650 ج.م بدل 850 ج.م · مقاسات L إلى XXL";
+      savedSettings.messageEn = "Grand Opening: Model 01 & 02 for EGP 650 instead of EGP 850 · Sizes L–XXL";
+      localStorage.setItem("outline-settings", JSON.stringify(savedSettings));
+    }
+    localStorage.setItem("outline-catalog-version", catalogVersion);
+  } catch (error) {
+    console.error("Unable to migrate catalog version", error);
+  }
 }
 let language = localStorage.getItem("outline-language") || "en";
 let theme = localStorage.getItem("outline-theme") || "dark";
@@ -250,7 +343,7 @@ let cart = readStore("cart", []).map((item) => {
   const product = products.find((entry) => entry.id === item.id);
   return product ? { ...item, variantId: item.variantId || product.variants[0]?.id, color: item.color || product.variants[0]?.name, size: item.size || product.sizes[0] } : item;
 });
-let settings = readStore("settings", { storeName: "OUTLINE", email: "hello@outline-eg.com", shipping: 75, freeShipping: 2500, message: "الشحن مجاني للطلبات فوق ٢٬٥٠٠ جنيه", messageEn: "Free shipping on orders over EGP 2,500", emailNotifications: true, showOutOfStock: false, cloudName: "", uploadPreset: "" });
+let settings = readStore("settings", { storeName: "OUTLINE", email: "hello@outline-eg.com", shipping: 75, freeShipping: 2500, message: "عرض الافتتاح: موديل 01 و 02 بـ 650 ج.م بدل 850 ج.م · مقاسات L إلى XXL", messageEn: "Grand Opening: Model 01 & 02 for EGP 650 instead of EGP 850 · Sizes L–XXL", emailNotifications: true, showOutOfStock: false, cloudName: "", uploadPreset: "" });
 let activeFilter = "all";
 let sortNewestFirst = true;
 let toastTimer;
@@ -331,8 +424,16 @@ function setLanguage(nextLanguage) {
   localize();
   $(".hero-content .eyebrow").innerHTML = `<span class="eyebrow-line"></span>${language === "en" ? "FW / 25 — CAIRO" : "خريف / شتاء ٢٠٢٥ — القاهرة"}`;
   $(".hero h1").innerHTML = "OUTSIDE<br />THE <span>LINES.</span>";
+  if ($("#launch-title")) {
+    $("#launch-title").innerHTML = language === "en" ? "Opening Drop: <span>Model 01 &amp; 02</span>" : "عرض الافتتاح: <span>موديل 01 و 02</span>";
+    $("#launch-offer-pill").textContent = language === "en" ? "EGP 650 instead of EGP 850 · Save EGP 200" : "٦٥٠ ج.م بدل ٨٥٠ ج.م · وفر ٢٠٠ ج.م";
+    $("#launch-subtitle").textContent = language === "en"
+      ? "Signature heavyweight studio hoodies. Available in sizes L to XXL."
+      : "هوديز قطن ثقيل بتصميمات الافتتاح الحصرية. متوفرة بمقاسات من L إلى XXL.";
+  }
   $("#collection-title").innerHTML = language === "en" ? "New <span>collection</span>" : "المجموعة <span>الجديدة</span>";
   updateAnnouncement();
+  renderLaunchDrop();
   renderProducts();
   renderCart();
   if (!$("#admin-app").classList.contains("hidden")) renderAdmin(tabCurrent());
@@ -366,21 +467,122 @@ function escapeHtml(value = "") {
   return String(value).replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
 }
 
+function productDiscount(product) {
+  if (!product.originalPrice || product.originalPrice <= product.price) return 0;
+  return Math.round((1 - product.price / product.originalPrice) * 100);
+}
+
+function renderPriceHtml(product, className = "product-price") {
+  const discount = productDiscount(product);
+  if (!discount) return `<span class="${className}">${egp(product.price)}</span>`;
+  return `<span class="product-price-group"><span class="${className} is-sale">${egp(product.price)}</span><del class="product-price-old">${egp(product.originalPrice)}</del></span>`;
+}
+
+function renderLaunchDrop() {
+  const grid = $("#launch-grid");
+  if (!grid) return;
+  const launchProducts = products.filter((product) => product.isLaunchModel);
+  if (!launchProducts.length) {
+    $("#opening-drop")?.classList.add("hidden");
+    return;
+  }
+  $("#opening-drop")?.classList.remove("hidden");
+  grid.innerHTML = launchProducts.map((product, index) => {
+    const discount = productDiscount(product);
+    const savings = product.originalPrice ? product.originalPrice - product.price : 0;
+    const defaultSize = product.sizes[0] || "L";
+    const variant = product.variants[0];
+    const soldOut = product.stock < 1;
+    const modelTag = `MODEL ${escapeHtml(product.modelCode || String(index + 1).padStart(2, "0"))}`;
+    return `
+      <article class="launch-card" data-launch-card="${escapeHtml(product.id)}">
+        <div class="launch-media" data-launch-open="${escapeHtml(product.id)}">
+          <img src="${escapeHtml(variant?.images?.[0] || product.image)}" alt="${escapeHtml(productName(product))}" loading="lazy" />
+          <div class="launch-media-badges">
+            <span class="launch-model-tag">${modelTag}</span>
+            ${discount ? `<span class="launch-discount-badge">-${number(discount)}% · ${language === "ar" ? "عرض الافتتاح" : "LAUNCH OFFER"}</span>` : ""}
+          </div>
+          <span class="launch-zoom-hint">${language === "ar" ? "اضغط لعرض التفاصيل" : "View details"}</span>
+        </div>
+        <div class="launch-body">
+          <div class="launch-top-row">
+            <div>
+              <span class="launch-category">${language === "ar" ? "هودي قطن ثقيل · أساسي" : "Heavyweight Cotton Hoodie"}</span>
+              <h3>${escapeHtml(productName(product))}</h3>
+            </div>
+            <span class="launch-color-chip"><i style="background:${escapeHtml(variant?.color || "#141413")}"></i>${escapeHtml(variantName(variant || { name: "أسود" }))}</span>
+          </div>
+          <p class="launch-desc">${escapeHtml(productDescription(product))}</p>
+          <div class="launch-price-row">
+            <div class="launch-price-main">
+              <span class="launch-price-now">${egp(product.price)}</span>
+              ${product.originalPrice ? `<del class="launch-price-old">${egp(product.originalPrice)}</del>` : ""}
+            </div>
+            ${savings > 0 ? `<span class="launch-save-pill">${language === "ar" ? `وفر ${egp(savings)}` : `Save ${egp(savings)}`}</span>` : ""}
+          </div>
+          <div class="launch-size-block">
+            <div class="launch-size-head">
+              <span>${language === "ar" ? "المقاسات المتاحة (L إلى XXL)" : "Available sizes (L to XXL)"}</span>
+              <span class="launch-selected-size" data-selected-label="${escapeHtml(product.id)}">${escapeHtml(defaultSize)}</span>
+            </div>
+            <div class="launch-size-row">
+              ${product.sizes.map((size, sIndex) => `<button class="launch-size-btn ${sIndex === 0 ? "active" : ""}" type="button" data-launch-size="${escapeHtml(size)}" data-product-id="${escapeHtml(product.id)}">${escapeHtml(size)}</button>`).join("")}
+            </div>
+          </div>
+          <div class="launch-actions">
+            <button class="checkout-button launch-add-btn" type="button" data-launch-add="${escapeHtml(product.id)}" data-chosen-size="${escapeHtml(defaultSize)}" ${soldOut ? "disabled" : ""}>
+              ${soldOut ? tr("نفدت الكمية") : `${language === "ar" ? "أضف للحقيبة" : "Add to bag"} — ${egp(product.price)}`}
+            </button>
+            <button class="launch-details-btn" type="button" data-launch-open="${escapeHtml(product.id)}">${language === "ar" ? "التفاصيل" : "Details"}</button>
+          </div>
+        </div>
+      </article>`;
+  }).join("");
+
+  $$("[data-launch-size]", grid).forEach((button) => button.addEventListener("click", () => {
+    const pid = button.dataset.productId;
+    const size = button.dataset.launchSize;
+    const card = button.closest("[data-launch-card]");
+    $$("[data-launch-size]", card).forEach((btn) => btn.classList.toggle("active", btn === button));
+    const addBtn = card.querySelector("[data-launch-add]");
+    if (addBtn) addBtn.dataset.chosenSize = size;
+    const label = card.querySelector(`[data-selected-label="${pid}"]`);
+    if (label) label.textContent = size;
+  }));
+
+  $$("[data-launch-add]", grid).forEach((button) => button.addEventListener("click", () => {
+    const pid = button.dataset.launchAdd;
+    const product = products.find((entry) => entry.id === pid);
+    if (!product) return;
+    selectedProductVariant = product.variants[0]?.id || "";
+    selectedProductSize = button.dataset.chosenSize || product.sizes[0] || "L";
+    addToCart(pid);
+  }));
+
+  $$("[data-launch-open]", grid).forEach((el) => el.addEventListener("click", () => {
+    openProductDetail(el.dataset.launchOpen);
+  }));
+}
+
 function renderProducts() {
   const visible = products.filter((product) => (activeFilter === "all" || product.category === activeFilter) && (settings.showOutOfStock || product.stock > 0));
   const ordered = sortNewestFirst ? visible : [...visible].reverse();
-  $("#product-grid").innerHTML = ordered.length ? ordered.map((product) => `
+  $("#product-grid").innerHTML = ordered.length ? ordered.map((product) => {
+    const discount = productDiscount(product);
+    const badgeText = language === "en" ? (product.badgeEn || englishText[product.badge] || product.badge) : product.badge;
+    return `
     <article class="product-card" data-product-card="${escapeHtml(product.id)}" tabindex="0" role="button" aria-label="${escapeHtml(productName(product))}">
-      <div class="product-image-wrap">
-        <img class="product-image" src="${escapeHtml(product.variants[0]?.images?.[0] || product.image)}" alt="${escapeHtml(productName(product))}" loading="lazy" />
-        ${product.badge ? `<span class="product-badge">${escapeHtml(product.badge)}</span>` : ""}
+      <div class="product-image-wrap ${product.imageFit === "contain" ? "is-contain" : ""}">
+        <img class="product-image ${product.imageFit === "contain" ? "is-contain" : ""}" src="${escapeHtml(product.variants[0]?.images?.[0] || product.image)}" alt="${escapeHtml(productName(product))}" loading="lazy" />
+        ${badgeText ? `<span class="product-badge">${escapeHtml(badgeText)}${discount ? ` · -${number(discount)}%` : ""}</span>` : (discount ? `<span class="product-badge">-${number(discount)}%</span>` : "")}
         <button class="product-quick-add" data-add-cart="${escapeHtml(product.id)}"><span>${product.stock > 0 ? "اختار اللون والمقاس" : "نفدت الكمية"}</span><span>+</span></button>
       </div>
       <div class="product-info">
-        <div class="product-info-top"><h3 class="product-title">${escapeHtml(productName(product))}</h3><span class="product-price">${egp(product.price)}</span></div>
-        <div class="product-meta"><span>${product.category === "hoodie" ? "هودي" : "سويتشيرت"} · قطن ثقيل</span><span class="color-dots">${product.variants.map((variant) => `<i class="color-dot" title="${escapeHtml(variant.name)}" style="background:${escapeHtml(variant.color)}"></i>`).join("")}</span></div>
+        <div class="product-info-top"><h3 class="product-title">${escapeHtml(productName(product))}</h3>${renderPriceHtml(product)}</div>
+        <div class="product-meta"><span>${product.category === "hoodie" ? "هودي" : "سويتشيرت"} · ${product.sizes.join(" / ")}</span><span class="color-dots">${product.variants.map((variant) => `<i class="color-dot" title="${escapeHtml(variant.name)}" style="background:${escapeHtml(variant.color)}"></i>`).join("")}</span></div>
       </div>
-    </article>`).join("") : `<div class="empty-state" style="grid-column:1/-1">مفيش منتجات في القسم ده حاليًا.</div>`;
+    </article>`;
+  }).join("") : `<div class="empty-state" style="grid-column:1/-1">مفيش منتجات في القسم ده حاليًا.</div>`;
   $("#product-total").textContent = digits(visible.length);
   localize($("#product-grid"));
   $$("#product-grid [data-product-card]").forEach((card) => {
@@ -431,22 +633,29 @@ function renderProductDetail(productId) {
   const currentImage = Number(modal.dataset.imageIndex || 0);
   const safeIndex = Math.min(currentImage, images.length - 1);
   const soldOut = Math.min(product.stock, variant.stock ?? product.stock) < 1;
+  const discount = productDiscount(product);
+  const savings = product.originalPrice && product.originalPrice > product.price ? product.originalPrice - product.price : 0;
+  const guideText = language === "en" ? (product.sizeGuideEn || englishText[product.sizeGuide] || product.sizeGuide) : product.sizeGuide;
   modal.innerHTML = `<section class="modal-card product-detail-card" role="dialog" aria-modal="true" aria-label="${escapeHtml(productName(product))}">
-    <div class="modal-heading"><span class="eyebrow">${escapeHtml(product.category === "hoodie" ? "هودي" : "سويتشيرت")}</span><button class="modal-close" type="button" aria-label="${language === "ar" ? "إغلاق" : "Close"}">×</button></div>
+    <div class="modal-heading"><span class="eyebrow">${escapeHtml(product.category === "hoodie" ? "هودي" : "سويتشيرت")}${discount ? ` · -${number(discount)}%` : ""}</span><button class="modal-close" type="button" aria-label="${language === "ar" ? "إغلاق" : "Close"}">×</button></div>
     <div class="product-detail-layout">
       <div class="product-gallery">
-        <img class="gallery-main" src="${escapeHtml(images[safeIndex] || product.image)}" alt="${escapeHtml(productName(product))} — ${escapeHtml(variant.name)}" />
+        <img class="gallery-main ${product.imageFit === "contain" ? "is-contain" : ""}" src="${escapeHtml(images[safeIndex] || product.image)}" alt="${escapeHtml(productName(product))} — ${escapeHtml(variant.name)}" />
         <div class="gallery-thumbs">${images.map((image, index) => `<button class="gallery-thumb ${index === safeIndex ? "active" : ""}" type="button" data-gallery-image="${index}" aria-label="${language === "ar" ? "الصورة" : "Image"} ${index + 1}"><img src="${escapeHtml(image)}" alt="" /></button>`).join("")}</div>
       </div>
       <div class="product-detail-info" dir="${language === "ar" ? "rtl" : "ltr"}">
         <h2>${escapeHtml(productName(product))}</h2>
-        <span class="product-detail-price">${egp(product.price)}</span>
+        <div class="detail-price-row">
+          <span class="product-detail-price">${egp(product.price)}</span>
+          ${product.originalPrice && product.originalPrice > product.price ? `<del class="detail-price-old">${egp(product.originalPrice)}</del>` : ""}
+          ${savings > 0 ? `<span class="detail-save-pill">${language === "ar" ? `وفر ${egp(savings)}` : `Save ${egp(savings)}`}</span>` : ""}
+        </div>
         <p class="product-description">${escapeHtml(productDescription(product))}</p>
         <div class="detail-option-title"><span>اللون</span><span>${escapeHtml(variantName(variant))}</span></div>
         <div class="variant-options">${product.variants.map((item) => `<button class="variant-option ${item.id === variant.id ? "active" : ""}" type="button" data-detail-variant="${escapeHtml(item.id)}"><i style="background:${escapeHtml(item.color)}"></i>${escapeHtml(variantName(item))}</button>`).join("")}</div>
         <div class="detail-option-title"><span>المقاس</span><span>${selectedProductSize ? escapeHtml(selectedProductSize) : "اختار مقاس"}</span></div>
         <div class="size-options">${product.sizes.map((size) => `<button class="size-option ${selectedProductSize === size ? "active" : ""}" type="button" data-detail-size="${escapeHtml(size)}">${escapeHtml(size)}</button>`).join("")}</div>
-        ${product.sizeGuide ? `<p class="size-guide"><b>${language === "ar" ? "دليل المقاسات" : "Size guide"}:</b> ${escapeHtml(product.sizeGuide)}</p>` : ""}
+        ${guideText ? `<p class="size-guide"><b>${language === "ar" ? "دليل المقاسات" : "Size guide"}:</b> ${escapeHtml(guideText)}</p>` : ""}
         <button class="checkout-button detail-add" type="button" data-detail-add ${soldOut ? "disabled" : ""}>${soldOut ? tr("نفدت الكمية") : `${tr("أضف للحقيبة —")} ${egp(product.price)}`}</button>
       </div>
     </div>
@@ -787,7 +996,7 @@ function openProductModal(productId) {
   modal.innerHTML = `<form class="modal-card" id="product-form">
     <div class="modal-heading"><h2>${product ? "تعديل المنتج" : "إضافة منتج جديد"}</h2><button class="modal-close" type="button" aria-label="إغلاق">×</button></div>
     <div class="form-row"><label class="field">اسم المنتج — عربي<input name="nameAr" value="${escapeHtml(product?.nameAr || "")}" required maxlength="70" /></label><label class="field">Product name — English<input name="nameEn" value="${escapeHtml(product?.nameEn || product?.name || "")}" required maxlength="70" /></label></div>
-    <label class="field">السعر (ج.م)<input type="number" name="price" min="1" value="${product?.price || ""}" required /></label>
+    <div class="form-row"><label class="field">السعر (ج.م)<input type="number" name="price" min="1" value="${product?.price || ""}" required /></label><label class="field">السعر قبل الخصم (ج.م)<input type="number" name="originalPrice" min="0" value="${product?.originalPrice || ""}" placeholder="850" /></label></div>
     <div class="form-row"><label class="field">التصنيف<select name="category"><option value="hoodie" ${product?.category === "hoodie" ? "selected" : ""}>هودي</option><option value="crewneck" ${product?.category === "crewneck" ? "selected" : ""}>سويتشيرت</option></select></label><label class="field">شارة المنتج<input name="badge" value="${escapeHtml(product?.badge || "")}" placeholder="جديد / الأكثر مبيعًا" /></label></div>
     <div class="form-row"><label class="field">الوصف — عربي<input name="descriptionAr" value="${escapeHtml(product?.descriptionAr || product?.description || "")}" maxlength="160" /></label><label class="field">Description — English<input name="descriptionEn" value="${escapeHtml(product?.descriptionEn || "")}" maxlength="160" /></label></div>
     <label class="field">المقاسات المتاحة (افصل بفاصلة)<input name="sizes" value="${escapeHtml((product?.sizes || ["S", "M", "L", "XL"]).join(", "))}" placeholder="S, M, L, XL" required /></label>
@@ -842,7 +1051,9 @@ function openProductModal(productId) {
     }
     const updated = {
       ...(product || { id: `p${Date.now()}` }),
-      name: data.get("nameEn").trim(), nameEn: data.get("nameEn").trim(), nameAr: data.get("nameAr").trim(), price: Number(data.get("price")),
+      name: data.get("nameEn").trim(), nameEn: data.get("nameEn").trim(), nameAr: data.get("nameAr").trim(),
+      price: Number(data.get("price")),
+      originalPrice: Number(data.get("originalPrice")) || 0,
       category, categoryName: category === "hoodie" ? "هودي" : "سويتشيرت",
       badge: data.get("badge").trim(), image: variants[0].images[0],
       description: data.get("descriptionAr").trim(), descriptionAr: data.get("descriptionAr").trim(), descriptionEn: data.get("descriptionEn").trim(),
@@ -854,6 +1065,7 @@ function openProductModal(productId) {
     if (product) products = products.map((entry) => entry.id === product.id ? updated : entry);
     else products.unshift(updated);
     save("products", products);
+    renderLaunchDrop();
     renderProducts();
     close();
     renderAdmin(tabCurrent());
@@ -961,6 +1173,7 @@ function deleteProduct(productId) {
   save("products", products);
   save("cart", cart);
   updateCartBadge();
+  renderLaunchDrop();
   renderProducts();
   renderAdmin("products");
   showToast("تم حذف المنتج.");
@@ -1004,6 +1217,7 @@ window.addEventListener("hashchange", () => {
 setTheme(theme);
 setLanguage(language);
 updateAnnouncement();
+renderLaunchDrop();
 renderProducts();
 updateCartBadge();
 if (location.hash === "#admin") showAdmin();
